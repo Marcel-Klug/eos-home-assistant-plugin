@@ -5,7 +5,6 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry, ConfigFlowResult
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
@@ -14,6 +13,13 @@ from homeassistant.helpers import aiohttp_client
 from homeassistant.helpers.selector import SelectSelector, SelectSelectorConfig, SelectSelectorMode
 
 from .api import EosAPI, EosAPIError, EosAuthenticationError
+
+try:
+    # Home Assistant 2026.12 and later build flow forms with probatio (the voluptuous API).
+    import probatio as vol
+except ImportError:  # Home Assistant before 2026.12
+    import voluptuous as vol  # type: ignore[no-redef]
+
 from .const import AVAILABLE_STAGES, CONF_STAGE, DEFAULT_STAGE, DOMAIN, UPDATE_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
