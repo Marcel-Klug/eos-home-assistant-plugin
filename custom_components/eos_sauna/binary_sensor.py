@@ -9,7 +9,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DEVICE_TYPE_COMMAND, DEVICE_TYPE_H2N, DEVICE_TYPE_DONGLE, DEVICE_TYPE_SAUNA_SENSOR, DOMAIN
+from .const import DEVICE_TYPE_COMMAND, DEVICE_TYPE_DONGLE, DEVICE_TYPE_H2N, DEVICE_TYPE_SAUNA_SENSOR, DOMAIN
 from .coordinator import EosDataUpdateCoordinator
 from .entity import EosBaseEntity
 
@@ -27,11 +27,7 @@ async def async_setup_entry(
         device_type = coordinator.device_type(device_id)
         # Connection status for all device types
         entities.append(EosConnectivityBinarySensor(coordinator, device_id, device_data))
-        if device_type == DEVICE_TYPE_COMMAND:
-            entities.append(EosSteamerBinarySensor(coordinator, device_id, device_data))
-        elif device_type == DEVICE_TYPE_H2N:
-            entities.append(EosSteamerBinarySensor(coordinator, device_id, device_data))
-        elif device_type == DEVICE_TYPE_DONGLE:
+        if device_type in (DEVICE_TYPE_COMMAND, DEVICE_TYPE_H2N, DEVICE_TYPE_DONGLE):
             entities.append(EosSteamerBinarySensor(coordinator, device_id, device_data))
         elif device_type == DEVICE_TYPE_SAUNA_SENSOR:
             entities.append(EosPresenceBinarySensor(coordinator, device_id, device_data))

@@ -18,10 +18,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
-    DEVICE_TYPE_H2N,
-    DEVICE_TYPE_DONGLE,
     DEVICE_TYPE_COMMAND,
-    DEVICE_TYPE_SAUNA_SENSOR,    
+    DEVICE_TYPE_DONGLE,
+    DEVICE_TYPE_H2N,
+    DEVICE_TYPE_SAUNA_SENSOR,
     DOMAIN,
     SAUNA_SENSOR_STATUS_BY_CODE,
     SAUNA_SENSOR_STATUS_OPTIONS,
@@ -43,31 +43,7 @@ async def async_setup_entry(
     entities: list[EosSensorBase] = []
     for device_id, device_data in coordinator.devices.items():
         device_type = coordinator.device_type(device_id)
-        if device_type == DEVICE_TYPE_COMMAND:
-            entities.extend(
-                [
-                    EosTemperatureSensor(coordinator, device_id, device_data),
-                    EosDurationSensor(coordinator, device_id, device_data, "heater_on_for", "autoOffTime"),
-                    EosDurationSensor(coordinator, device_id, device_data, "ready_in", "timeToTarget"),
-                    EosLastSessionDurationSensor(coordinator, device_id, device_data),
-                    EosSessionsThisWeekSensor(coordinator, device_id, device_data),
-                    EosHumiditySensor(coordinator, device_id, device_data),
-                    EosTotalHoursSensor(coordinator, device_id, device_data),
-                ]
-            )
-        elif device_type == DEVICE_TYPE_H2N:
-            entities.extend(
-                [
-                    EosTemperatureSensor(coordinator, device_id, device_data),
-                    EosDurationSensor(coordinator, device_id, device_data, "heater_on_for", "autoOffTime"),
-                    EosDurationSensor(coordinator, device_id, device_data, "ready_in", "timeToTarget"),
-                    EosLastSessionDurationSensor(coordinator, device_id, device_data),
-                    EosSessionsThisWeekSensor(coordinator, device_id, device_data),
-                    EosHumiditySensor(coordinator, device_id, device_data),
-                    EosTotalHoursSensor(coordinator, device_id, device_data),
-                ]
-            )
-        elif device_type == DEVICE_TYPE_DONGLE:
+        if device_type in (DEVICE_TYPE_COMMAND, DEVICE_TYPE_H2N, DEVICE_TYPE_DONGLE):
             entities.extend(
                 [
                     EosTemperatureSensor(coordinator, device_id, device_data),
@@ -84,13 +60,13 @@ async def async_setup_entry(
                 [
                     EosTemperatureSensor(coordinator, device_id, device_data),
                     EosHumiditySensor(coordinator, device_id, device_data),
-                    EosSaunaSensorTargetTemperature(coordinator, device_id, device_data),
-                    EosSaunaSensorStatus(coordinator, device_id, device_data),
-                    EosSaunaSensorRssi(coordinator, device_id, device_data),
-                    EosSaunaSensorLastSeen(coordinator, device_id, device_data),
+                    EosSensorTargetTemperature(coordinator, device_id, device_data),
+                    EosSensorStatus(coordinator, device_id, device_data),
+                    EosSensorRssi(coordinator, device_id, device_data),
+                    EosSensorLastSeen(coordinator, device_id, device_data),
                 ]
             )
-        
+
     async_add_entities(entities)
 
 

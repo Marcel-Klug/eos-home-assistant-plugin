@@ -11,7 +11,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DEVICE_TYPE_COMMAND, DEVICE_TYPE_H2N, DEVICE_TYPE_DONGLE, DEVICE_TYPE_SAUNA_SENSOR, DOMAIN
+from .const import DOMAIN
 from .coordinator import EosDataUpdateCoordinator
 from .entity import EosBaseEntity
 

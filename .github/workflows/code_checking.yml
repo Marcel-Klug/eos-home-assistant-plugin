@@ -3,6 +3,9 @@ name: Code Checking
 on:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   lint-and-type-check:
     runs-on: ubuntu-latest
@@ -30,4 +33,4 @@ jobs:
 
       - name: Run Mypy
         run: |
-          mypy custom_components/harvia
+          mypy custom_components/eos_sauna

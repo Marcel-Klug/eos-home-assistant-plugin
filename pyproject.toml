@@ -23,7 +23,7 @@ ignore = []
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["ARG"]
-"custom_components/eos/*.py" = ["ARG"]
+"custom_components/eos_sauna/*.py" = ["ARG"]
 
 [tool.ruff.lint.flake8-unused-arguments]
 ignore-variadic-names = true
