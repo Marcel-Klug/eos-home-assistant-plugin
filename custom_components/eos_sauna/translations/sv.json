@@ -116,5 +116,10 @@
         "name": "Ljus"
       }
     }
+  },
+  "exceptions": {
+    "no_active_profile": {
+      "message": "Inget aktivt program är känt för den här bastun. Välj först ett program (förinställning) och ställ sedan in temperatur eller luftfuktighet igen."
+    }
   }
 }

@@ -116,5 +116,10 @@
         "name": "Licht"
       }
     }
+  },
+  "exceptions": {
+    "no_active_profile": {
+      "message": "Für diese Sauna ist kein aktives Programm bekannt. Wählen Sie zuerst ein Programm (Voreinstellung) und setzen Sie danach Temperatur oder Luftfeuchtigkeit erneut."
+    }
   }
 }

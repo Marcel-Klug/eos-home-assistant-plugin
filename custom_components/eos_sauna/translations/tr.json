@@ -116,5 +116,10 @@
         "name": "Işık"
       }
     }
+  },
+  "exceptions": {
+    "no_active_profile": {
+      "message": "Bu sauna için bilinen etkin bir program yok. Önce bir program (ön ayar) seçin, ardından sıcaklığı veya nemi yeniden ayarlayın."
+    }
   }
 }

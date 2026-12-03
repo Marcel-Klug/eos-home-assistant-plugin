@@ -10,7 +10,7 @@ from homeassistant.components.climate.const import ClimateEntityFeature, HVACAct
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
@@ -132,8 +132,19 @@ class EosClimate(EosBaseEntity, ClimateEntity):
 
     def _active_profile_index(self) -> int | None:
         """Return the selected program slot (0-3), if known."""
-        raw = self._get_state().get("activeProfile")
-        return int(raw) if raw is not None else None
+        active_profile: int | None = self.coordinator.active_profile_index(self._device_id)
+        return active_profile
+
+    def _require_active_profile_index(self) -> int:
+        """Return the program slot for a target write, or refuse the write.
+
+        The backend rejects target writes without a ``profileId``, so asking it without one only
+        produces an opaque HTTP 400.
+        """
+        active_profile = self._active_profile_index()
+        if active_profile is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_active_profile")
+        return active_profile
 
     def _reported_target_temperature(self) -> float | None:
         """Target temperature from active profile, shadow, or telemetry."""
@@ -208,7 +219,7 @@ class EosClimate(EosBaseEntity, ClimateEntity):
         temperature_value = float(temperature)
         humidity_kw = kwargs.get("humidity")
         humidity_override = int(humidity_kw) if humidity_kw is not None else None
-        active_profile = self._active_profile_index()
+        active_profile = self._require_active_profile_index()
         await self.coordinator.api.set_target(
             device_id=self._device_id,
             temperature=round(temperature_value),
@@ -230,7 +241,7 @@ class EosClimate(EosBaseEntity, ClimateEntity):
             _LOGGER.warning("Cannot set humidity for %s: no target temperature available", self._device_id)
             return
 
-        active_profile = self._active_profile_index()
+        active_profile = self._require_active_profile_index()
         await self.coordinator.api.set_target(
             device_id=self._device_id,
             temperature=round(float(temp)),

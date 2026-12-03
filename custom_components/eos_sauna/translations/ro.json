@@ -116,5 +116,10 @@
         "name": "Lumină"
       }
     }
+  },
+  "exceptions": {
+    "no_active_profile": {
+      "message": "Nu este cunoscut niciun program activ pentru această saună. Selectați mai întâi un program (presetare), apoi setați din nou temperatura sau umiditatea."
+    }
   }
 }

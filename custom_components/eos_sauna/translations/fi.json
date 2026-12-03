@@ -116,5 +116,10 @@
         "name": "Valo"
       }
     }
+  },
+  "exceptions": {
+    "no_active_profile": {
+      "message": "Tälle saunalle ei tunneta aktiivista ohjelmaa. Valitse ensin ohjelma (esiasetus) ja aseta sitten lämpötila tai kosteus uudelleen."
+    }
   }
 }

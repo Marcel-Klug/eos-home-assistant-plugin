@@ -17,6 +17,11 @@ _LOGGER = logging.getLogger(__name__)
 class EosAPIError(Exception):
     """Base exception for EOS API errors."""
 
+    def __init__(self, message: str, *, status: int | None = None) -> None:
+        """Store the HTTP status (if the backend answered) next to the message."""
+        super().__init__(message)
+        self.status = status
+
 
 class EosAuthenticationError(EosAPIError):
     """Authentication error."""
@@ -188,19 +193,25 @@ class EosAPI:
                         if retry_response.status in (401, 403):
                             raise EosAuthenticationError("invalid_auth")
                         if retry_response.status != 200:
-                            raise EosAPIError(f"API request failed: {retry_response.status}")
+                            raise await self._request_failed(method, retry_response)
                         return dict(await retry_response.json())
 
                 if response.status in (401, 403):
                     raise EosAuthenticationError("invalid_auth")
                 if response.status != 200:
-                    _LOGGER.warning("EOS API request failed (%s)", response.status)
-                    raise EosAPIError("cannot_connect")
+                    raise await self._request_failed(method, response)
 
                 return dict(await response.json())
 
         except ClientError as err:
             raise EosAPIError("network_error") from err
+
+    @staticmethod
+    async def _request_failed(method: str, response: aiohttp.ClientResponse) -> EosAPIError:
+        """Log a non-200 answer and turn it into an error that keeps the backend's message."""
+        body = (await response.text())[:300]
+        _LOGGER.warning("EOS API request failed (%s) %s %s: %s", response.status, method, response.url, body)
+        return EosAPIError(f"http_{response.status}: {body}", status=response.status)
 
     async def get_devices(self) -> list[dict[str, Any]]:
         """Fetch devices for the authenticated account."""

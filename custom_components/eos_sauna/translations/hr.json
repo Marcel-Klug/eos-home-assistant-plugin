@@ -116,5 +116,10 @@
         "name": "Svjetlo"
       }
     }
+  },
+  "exceptions": {
+    "no_active_profile": {
+      "message": "Za ovu saunu nije poznat aktivni program. Najprije odaberite program (unaprijed postavljenu postavku), a zatim ponovno postavite temperaturu ili vlažnost."
+    }
   }
 }

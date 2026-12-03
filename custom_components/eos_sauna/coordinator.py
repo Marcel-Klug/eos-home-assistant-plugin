@@ -64,6 +64,9 @@ class EosDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.device_states: dict[str, dict[str, Any]] = {}
         self.latest_data: dict[str, dict[str, Any]] = {}
         self.sessions = EosSessionTracking(self.api)
+        # Program slot last selected through Home Assistant, per device. Kept outside device_states
+        # because those are replaced on every refresh.
+        self._selected_profiles: dict[str, int] = {}
 
     def is_controller(self, device_id: str) -> bool:
         """Return True if the device is a controller type (full sauna control)."""
@@ -103,7 +106,30 @@ class EosDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Optimistically update cached active profile after a successful command."""
         state = self._ensure_device_shadow_state(device_id)
         state["activeProfile"] = profile_index
+        self._selected_profiles[device_id] = profile_index
         self._notify_optimistic_update()
+
+    def active_profile_index(self, device_id: str) -> int | None:
+        """Return the program slot that target writes must address, if it is known.
+
+        A reported ``activeProfile`` is trusted as-is. Some controllers (EOS_H2N) never report it;
+        for those, fall back to the slot last selected in Home Assistant, but only while the live
+        target temperature still matches that slot. If someone switched programs on the panel, the
+        slot is no longer in effect and writing to it would overwrite a saved program.
+        """
+        state = self.get_device_shadow_state(device_id)
+        reported = state.get("activeProfile")
+        if reported is not None:
+            return int(reported)
+
+        selected = self._selected_profiles.get(device_id)
+        if selected is None:
+            return None
+        profiles = state.get("profiles")
+        slot = profiles.get(str(selected)) if isinstance(profiles, dict) else None
+        if not isinstance(slot, dict) or slot.get("targetTemp") != state.get("targetTemp"):
+            return None
+        return selected
 
     def optimistic_set_target(
         self,

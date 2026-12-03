@@ -116,5 +116,10 @@
         "name": "Luz"
       }
     }
+  },
+  "exceptions": {
+    "no_active_profile": {
+      "message": "No se conoce ningún programa activo para esta sauna. Selecciona primero un programa (preajuste) y vuelve a ajustar la temperatura o la humedad."
+    }
   }
 }

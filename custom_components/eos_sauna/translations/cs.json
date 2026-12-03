@@ -116,5 +116,10 @@
         "name": "Světlo"
       }
     }
+  },
+  "exceptions": {
+    "no_active_profile": {
+      "message": "Pro tuto saunu není známý žádný aktivní program. Nejprve vyberte program (předvolbu) a poté znovu nastavte teplotu nebo vlhkost."
+    }
   }
 }

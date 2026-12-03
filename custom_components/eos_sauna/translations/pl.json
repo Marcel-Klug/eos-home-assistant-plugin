@@ -116,5 +116,10 @@
         "name": "Światło"
       }
     }
+  },
+  "exceptions": {
+    "no_active_profile": {
+      "message": "Dla tej sauny nie jest znany aktywny program. Najpierw wybierz program (ustawienie wstępne), a następnie ponownie ustaw temperaturę lub wilgotność."
+    }
   }
 }

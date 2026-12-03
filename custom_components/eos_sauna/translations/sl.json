@@ -116,5 +116,10 @@
         "name": "Luč"
       }
     }
+  },
+  "exceptions": {
+    "no_active_profile": {
+      "message": "Za to savno ni znan noben aktiven program. Najprej izberite program (prednastavitev), nato znova nastavite temperaturo ali vlažnost."
+    }
   }
 }

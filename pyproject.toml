@@ -28,6 +28,10 @@ ignore = []
 [tool.ruff.lint.flake8-unused-arguments]
 ignore-variadic-names = true
 
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
 [tool.mypy]
 # Matches the CI/runtime Python, not the minimum supported version. mypy parses installed deps
 # (including Home Assistant Core, which uses PEP 758 bare-comma `except` syntax on 3.14) and

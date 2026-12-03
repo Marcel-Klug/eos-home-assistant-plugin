@@ -116,5 +116,10 @@
         "name": "Lys"
       }
     }
+  },
+  "exceptions": {
+    "no_active_profile": {
+      "message": "Der kendes ikke noget aktivt program for denne sauna. Vælg først et program (forudindstilling), og indstil derefter temperatur eller luftfugtighed igen."
+    }
   }
 }
