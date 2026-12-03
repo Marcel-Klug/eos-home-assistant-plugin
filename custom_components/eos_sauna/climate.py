@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.climate import ClimateEntity
 from homeassistant.components.climate.const import ClimateEntityFeature, HVACAction, HVACMode
@@ -44,7 +44,7 @@ class EosClimate(EosBaseEntity, ClimateEntity):
         | ClimateEntityFeature.TARGET_HUMIDITY
         | ClimateEntityFeature.PRESET_MODE
     )
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_temp = 30
     _attr_max_temp = 90
     _attr_target_temperature_step = 1
@@ -78,7 +78,7 @@ class EosClimate(EosBaseEntity, ClimateEntity):
         return None
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current sauna temperature."""
         return self._coerce_float(self._get_latest().get("temp"))
 
@@ -169,9 +169,16 @@ class EosClimate(EosBaseEntity, ClimateEntity):
         return reported if reported is not None else self._attr_max_temp
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the target sauna temperature."""
         return self._reported_target_temperature()
+
+    if not TYPE_CHECKING and not hasattr(ClimateEntity, "native_current_temperature"):
+        # Home Assistant before 2026.12 only reads the old names. Remove this block once the
+        # minimum supported version is 2026.12 or later.
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
+        current_temperature = native_current_temperature
+        target_temperature = native_target_temperature
 
     @property
     def hvac_mode(self) -> HVACMode:
@@ -236,7 +243,7 @@ class EosClimate(EosBaseEntity, ClimateEntity):
     async def async_set_humidity(self, humidity: int) -> None:
         """Set target humidity."""
         humidity_value = self._clamp_target_humidity(int(humidity))
-        temp = self.target_temperature if self.target_temperature is not None else self._reported_target_temperature()
+        temp = self._reported_target_temperature()
         if temp is None:
             _LOGGER.warning("Cannot set humidity for %s: no target temperature available", self._device_id)
             return
