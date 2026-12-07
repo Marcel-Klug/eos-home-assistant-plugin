@@ -120,6 +120,12 @@
   "exceptions": {
     "no_active_profile": {
       "message": "Bu sauna için bilinen etkin bir program yok. Önce bir program (ön ayar) seçin, ardından sıcaklığı veya nemi yeniden ayarlayın."
+    },
+    "cloud_error": {
+      "message": "EOS bulutu komutu yürütemedi ({reason}). Lütfen daha sonra tekrar deneyin."
+    },
+    "command_failed": {
+      "message": "EOS bulutu komutu kabul etmedi ({reason})."
     }
   }
 }

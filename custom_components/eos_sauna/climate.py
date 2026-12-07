@@ -214,7 +214,8 @@ class EosClimate(EosBaseEntity, ClimateEntity):
         """Activate a saved program on the controller."""
         for i, label in profile_slot_label_pairs(self.coordinator, self._device_id):
             if label == preset_mode:
-                await self.coordinator.api.set_profile(self._device_id, i)
+                with self._command_errors("select program"):
+                    await self.coordinator.api.set_profile(self._device_id, i)
                 self.coordinator.optimistic_set_profile(self._device_id, i)
                 return
         raise HomeAssistantError(f"Invalid preset {preset_mode!r} for device {self._device_id}")
@@ -227,12 +228,13 @@ class EosClimate(EosBaseEntity, ClimateEntity):
         humidity_kw = kwargs.get("humidity")
         humidity_override = int(humidity_kw) if humidity_kw is not None else None
         active_profile = self._require_active_profile_index()
-        await self.coordinator.api.set_target(
-            device_id=self._device_id,
-            temperature=round(temperature_value),
-            humidity=self._humidity_for_api(humidity_override),
-            profile_index=active_profile,
-        )
+        with self._command_errors("set temperature"):
+            await self.coordinator.api.set_target(
+                device_id=self._device_id,
+                temperature=round(temperature_value),
+                humidity=self._humidity_for_api(humidity_override),
+                profile_index=active_profile,
+            )
         self.coordinator.optimistic_set_target(
             device_id=self._device_id,
             temperature=round(temperature_value),
@@ -249,12 +251,13 @@ class EosClimate(EosBaseEntity, ClimateEntity):
             return
 
         active_profile = self._require_active_profile_index()
-        await self.coordinator.api.set_target(
-            device_id=self._device_id,
-            temperature=round(float(temp)),
-            humidity=humidity_value,
-            profile_index=active_profile,
-        )
+        with self._command_errors("set humidity"):
+            await self.coordinator.api.set_target(
+                device_id=self._device_id,
+                temperature=round(float(temp)),
+                humidity=humidity_value,
+                profile_index=active_profile,
+            )
         self.coordinator.optimistic_set_target(
             device_id=self._device_id,
             temperature=round(float(temp)),
@@ -267,10 +270,11 @@ class EosClimate(EosBaseEntity, ClimateEntity):
         if hvac_mode not in (HVACMode.HEAT, HVACMode.OFF):
             _LOGGER.warning("Unsupported HVAC mode requested for %s: %s", self._device_id, hvac_mode)
             return
-        await self.coordinator.api.set_sauna_state(
-            self._device_id,
-            hvac_mode == HVACMode.HEAT,
-        )
+        with self._command_errors("sauna on" if hvac_mode == HVACMode.HEAT else "sauna off"):
+            await self.coordinator.api.set_sauna_state(
+                self._device_id,
+                hvac_mode == HVACMode.HEAT,
+            )
         self.coordinator.optimistic_set_sauna_state(self._device_id, hvac_mode == HVACMode.HEAT)
 
     async def async_turn_on(self) -> None:

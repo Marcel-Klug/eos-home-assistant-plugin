@@ -92,6 +92,12 @@
   "exceptions": {
     "no_active_profile": {
       "message": "No active program is known for this sauna. Select a program (preset) first, then set the temperature or humidity again."
+    },
+    "cloud_error": {
+      "message": "The EOS cloud could not carry out the command ({reason}). Please try again later."
+    },
+    "command_failed": {
+      "message": "The EOS cloud did not accept the command ({reason})."
     }
   }
 }

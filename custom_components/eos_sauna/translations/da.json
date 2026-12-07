@@ -120,6 +120,12 @@
   "exceptions": {
     "no_active_profile": {
       "message": "Der kendes ikke noget aktivt program for denne sauna. Vælg først et program (forudindstilling), og indstil derefter temperatur eller luftfugtighed igen."
+    },
+    "cloud_error": {
+      "message": "EOS-skyen kunne ikke udføre kommandoen ({reason}). Prøv igen senere."
+    },
+    "command_failed": {
+      "message": "EOS-skyen accepterede ikke kommandoen ({reason})."
     }
   }
 }

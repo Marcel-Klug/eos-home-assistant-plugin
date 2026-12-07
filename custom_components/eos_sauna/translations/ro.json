@@ -120,6 +120,12 @@
   "exceptions": {
     "no_active_profile": {
       "message": "Nu este cunoscut niciun program activ pentru această saună. Selectați mai întâi un program (presetare), apoi setați din nou temperatura sau umiditatea."
+    },
+    "cloud_error": {
+      "message": "Cloudul EOS nu a putut executa comanda ({reason}). Încercați din nou mai târziu."
+    },
+    "command_failed": {
+      "message": "Cloudul EOS nu a acceptat comanda ({reason})."
     }
   }
 }

@@ -120,6 +120,12 @@
   "exceptions": {
     "no_active_profile": {
       "message": "Für diese Sauna ist kein aktives Programm bekannt. Wählen Sie zuerst ein Programm (Voreinstellung) und setzen Sie danach Temperatur oder Luftfeuchtigkeit erneut."
+    },
+    "cloud_error": {
+      "message": "Die EOS-Cloud konnte den Befehl nicht ausführen ({reason}). Bitte versuchen Sie es später erneut."
+    },
+    "command_failed": {
+      "message": "Die EOS-Cloud hat den Befehl nicht angenommen ({reason})."
     }
   }
 }

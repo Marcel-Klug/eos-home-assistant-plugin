@@ -120,6 +120,12 @@
   "exceptions": {
     "no_active_profile": {
       "message": "Za to savno ni znan noben aktiven program. Najprej izberite program (prednastavitev), nato znova nastavite temperaturo ali vlažnost."
+    },
+    "cloud_error": {
+      "message": "Oblak EOS ukaza ni mogel izvesti ({reason}). Poskusite znova pozneje."
+    },
+    "command_failed": {
+      "message": "Oblak EOS ukaza ni sprejel ({reason})."
     }
   }
 }
