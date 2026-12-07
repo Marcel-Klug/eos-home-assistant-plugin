@@ -120,6 +120,12 @@
   "exceptions": {
     "no_active_profile": {
       "message": "Pro tuto saunu není známý žádný aktivní program. Nejprve vyberte program (předvolbu) a poté znovu nastavte teplotu nebo vlhkost."
+    },
+    "cloud_error": {
+      "message": "Cloud EOS nemohl provést příkaz ({reason}). Zkuste to prosím později."
+    },
+    "command_failed": {
+      "message": "Cloud EOS příkaz nepřijal ({reason})."
     }
   }
 }

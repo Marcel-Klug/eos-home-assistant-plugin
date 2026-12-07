@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 from typing import Any
 
 from homeassistant.components.light import LightEntity
@@ -14,8 +13,6 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import DOMAIN
 from .coordinator import EosDataUpdateCoordinator
 from .entity import EosBaseEntity
-
-_LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(
@@ -57,18 +54,12 @@ class EosLight(EosBaseEntity, LightEntity):
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the lights on."""
-        try:
+        with self._command_errors("light on"):
             await self.coordinator.api.set_light_state(self._device_id, True)
-        except Exception:
-            _LOGGER.exception("Failed to turn on EOS light for %s", self._device_id)
-            raise
         self.coordinator.optimistic_set_accessory_state(self._device_id, "light", True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the lights off."""
-        try:
+        with self._command_errors("light off"):
             await self.coordinator.api.set_light_state(self._device_id, False)
-        except Exception:
-            _LOGGER.exception("Failed to turn off EOS light for %s", self._device_id)
-            raise
         self.coordinator.optimistic_set_accessory_state(self._device_id, "light", False)

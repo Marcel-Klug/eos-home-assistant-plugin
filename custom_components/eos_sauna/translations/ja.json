@@ -120,6 +120,12 @@
   "exceptions": {
     "no_active_profile": {
       "message": "このサウナのアクティブなプログラムが不明です。まずプログラム（プリセット）を選択してから、温度または湿度をもう一度設定してください。"
+    },
+    "cloud_error": {
+      "message": "EOS クラウドでコマンドを実行できませんでした（{reason}）。しばらくしてからもう一度お試しください。"
+    },
+    "command_failed": {
+      "message": "EOS クラウドがコマンドを受け付けませんでした（{reason}）。"
     }
   }
 }

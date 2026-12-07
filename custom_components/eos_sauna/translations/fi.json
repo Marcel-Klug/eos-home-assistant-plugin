@@ -120,6 +120,12 @@
   "exceptions": {
     "no_active_profile": {
       "message": "Tälle saunalle ei tunneta aktiivista ohjelmaa. Valitse ensin ohjelma (esiasetus) ja aseta sitten lämpötila tai kosteus uudelleen."
+    },
+    "cloud_error": {
+      "message": "EOS-pilvi ei pystynyt suorittamaan komentoa ({reason}). Yritä myöhemmin uudelleen."
+    },
+    "command_failed": {
+      "message": "EOS-pilvi ei hyväksynyt komentoa ({reason})."
     }
   }
 }

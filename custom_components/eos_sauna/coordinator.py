@@ -199,12 +199,20 @@ class EosDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch devices, state, and latest data."""
+        devices_from_cache = False
         try:
             device_list = await self.api.get_devices()
         except EosAuthenticationError as err:
             raise ConfigEntryAuthFailed(f"Authentication error: {err}") from err
         except EosAPIError as err:
-            raise UpdateFailed(f"Error communicating with API: {err}") from err
+            if not self.devices:
+                raise UpdateFailed(f"Error communicating with API: {err}") from err
+            # The backend fails this call now and then (HTTP 500) while the device states still load.
+            # The device list rarely changes, so keep the known devices instead of making every
+            # entity unavailable until the next poll.
+            _LOGGER.warning("Failed to fetch device list, keeping the %d known device(s): %s", len(self.devices), err)
+            device_list = list(self.devices.values())
+            devices_from_cache = True
 
         # EOS's /devices payload uses the field "name" to carry the stable device UUID.
         # This matches the "deviceId" field returned by /devices/state.
@@ -249,6 +257,11 @@ class EosDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
 
         await asyncio.gather(*(fetch_device_data(device_id) for device_id in self.devices))
+
+        if devices_from_cache and not any(self.device_states.values()):
+            # Nothing came back from the backend this round. Entities with empty state would show a
+            # running sauna as off, so report the update as failed and let them go unavailable.
+            raise UpdateFailed("Error communicating with API: neither the device list nor any device state loaded")
 
         self.device_names = {
             device_id: self._resolve_device_name(

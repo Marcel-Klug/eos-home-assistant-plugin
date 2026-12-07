@@ -80,6 +80,31 @@ def test_failed_request_logs_method_url_and_body(
     assert "Failed to send command" in caplog.text
 
 
+@pytest.mark.parametrize(
+    ("status", "body", "reason"),
+    [
+        (
+            500,
+            '{"error":"Internal server error","message":"Failed to send command"}',
+            "HTTP 500: Failed to send command",
+        ),
+        (504, '{"handled":false,"failureReason":"Device unavailable"}', "HTTP 504: Device unavailable"),
+        (502, "Bad Gateway", "HTTP 502: Bad Gateway"),
+        (503, "", "HTTP 503"),
+    ],
+    ids=["message", "failure_reason", "plain_text", "empty"],
+)
+def test_failed_request_error_has_a_short_reason_for_the_user(
+    monkeypatch: pytest.MonkeyPatch, status: int, body: str, reason: str
+) -> None:
+    api = _api_with(monkeypatch, _FakeResponse(status, body))
+
+    with pytest.raises(EosAPIError) as exc_info:
+        asyncio.run(api._make_request("POST", TARGET_URL))
+
+    assert exc_info.value.reason == reason
+
+
 def test_failed_retry_after_401_carries_status_and_backend_message(monkeypatch: pytest.MonkeyPatch) -> None:
     api = _api_with(
         monkeypatch,

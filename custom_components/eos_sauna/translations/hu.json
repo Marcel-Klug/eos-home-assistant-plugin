@@ -120,6 +120,12 @@
   "exceptions": {
     "no_active_profile": {
       "message": "Ehhez a szaunához nem ismert aktív program. Először válasszon programot (előbeállítást), majd állítsa be újra a hőmérsékletet vagy a páratartalmat."
+    },
+    "cloud_error": {
+      "message": "Az EOS felhő nem tudta végrehajtani a parancsot ({reason}). Kérjük, próbálja újra később."
+    },
+    "command_failed": {
+      "message": "Az EOS felhő nem fogadta el a parancsot ({reason})."
     }
   }
 }

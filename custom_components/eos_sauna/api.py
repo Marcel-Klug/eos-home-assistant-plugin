@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 from datetime import datetime, timedelta
 from typing import Any
@@ -17,10 +18,28 @@ _LOGGER = logging.getLogger(__name__)
 class EosAPIError(Exception):
     """Base exception for EOS API errors."""
 
-    def __init__(self, message: str, *, status: int | None = None) -> None:
-        """Store the HTTP status (if the backend answered) next to the message."""
+    def __init__(self, message: str, *, status: int | None = None, reason: str | None = None) -> None:
+        """Store the HTTP status (if the backend answered) and a short reason for the user."""
         super().__init__(message)
         self.status = status
+        self.reason = reason or message
+
+
+def _failure_reason(status: int, body: str) -> str:
+    """Return "HTTP <status>: <message>" with the message the backend put in its JSON body, if any."""
+    message = body.strip()
+    try:
+        data = json.loads(body)
+    except ValueError:
+        data = None
+    if isinstance(data, dict):
+        # Lambda errors carry "message"; device timeouts from the command endpoint carry "failureReason".
+        for key in ("message", "failureReason", "error"):
+            value = data.get(key)
+            if isinstance(value, str) and value.strip():
+                message = value.strip()
+                break
+    return f"HTTP {status}: {message}" if message else f"HTTP {status}"
 
 
 class EosAuthenticationError(EosAPIError):
@@ -211,7 +230,11 @@ class EosAPI:
         """Log a non-200 answer and turn it into an error that keeps the backend's message."""
         body = (await response.text())[:300]
         _LOGGER.warning("EOS API request failed (%s) %s %s: %s", response.status, method, response.url, body)
-        return EosAPIError(f"http_{response.status}: {body}", status=response.status)
+        return EosAPIError(
+            f"http_{response.status}: {body}",
+            status=response.status,
+            reason=_failure_reason(response.status, body),
+        )
 
     async def get_devices(self) -> list[dict[str, Any]]:
         """Fetch devices for the authenticated account."""

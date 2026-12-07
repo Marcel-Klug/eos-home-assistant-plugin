@@ -120,6 +120,12 @@
   "exceptions": {
     "no_active_profile": {
       "message": "No se conoce ningún programa activo para esta sauna. Selecciona primero un programa (preajuste) y vuelve a ajustar la temperatura o la humedad."
+    },
+    "cloud_error": {
+      "message": "La nube de EOS no pudo ejecutar el comando ({reason}). Inténtelo de nuevo más tarde."
+    },
+    "command_failed": {
+      "message": "La nube de EOS no aceptó el comando ({reason})."
     }
   }
 }

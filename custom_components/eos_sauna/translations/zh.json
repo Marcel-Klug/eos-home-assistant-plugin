@@ -120,6 +120,12 @@
   "exceptions": {
     "no_active_profile": {
       "message": "此桑拿没有已知的活动程序。请先选择一个程序（预设），然后重新设置温度或湿度。"
+    },
+    "cloud_error": {
+      "message": "EOS 云无法执行该命令（{reason}）。请稍后重试。"
+    },
+    "command_failed": {
+      "message": "EOS 云未接受该命令（{reason}）。"
     }
   }
 }
