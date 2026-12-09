@@ -12,7 +12,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import EosAPIError, EosAuthenticationError
-from .const import DOMAIN
+from .const import DOMAIN, device_key
 from .coordinator import EosDataUpdateCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,7 +34,8 @@ class EosBaseEntity(CoordinatorEntity[EosDataUpdateCoordinator]):
         super().__init__(coordinator)
         self._device_id = device_id
         self._device_data = device_data
-        self._attr_unique_id = f"{DOMAIN}_{device_id}_{unique_suffix}"
+        self._device_key = device_key(coordinator.stage, device_id)
+        self._attr_unique_id = f"{DOMAIN}_{self._device_key}_{unique_suffix}"
 
     def _resolve_display_name(self) -> str:
         """Return the device display name."""
@@ -45,7 +46,7 @@ class EosBaseEntity(CoordinatorEntity[EosDataUpdateCoordinator]):
         """Return device information."""
         device = self.coordinator.devices.get(self._device_id, self._device_data)
         return DeviceInfo(
-            identifiers={(DOMAIN, self._device_id)},
+            identifiers={(DOMAIN, self._device_key)},
             name=self._resolve_display_name(),
             manufacturer="EOS Saunatechnik",
             model=device.get("type", "Sauna Controller"),

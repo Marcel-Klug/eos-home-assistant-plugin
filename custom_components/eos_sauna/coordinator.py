@@ -41,6 +41,7 @@ class EosDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         """Initialize the coordinator."""
+        self.stage: str = entry.data.get(CONF_STAGE, DEFAULT_STAGE)
         super().__init__(
             hass,
             _LOGGER,
@@ -52,7 +53,7 @@ class EosDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             email=entry.data[CONF_EMAIL],
             password=entry.data[CONF_PASSWORD],
             session=aiohttp_client.async_get_clientsession(hass),
-            stage=entry.data.get(CONF_STAGE, DEFAULT_STAGE),
+            stage=self.stage,
         )
 
         self.devices: dict[str, dict[str, Any]] = {}

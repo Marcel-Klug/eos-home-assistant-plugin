@@ -25,6 +25,15 @@ def endpoint_config_url(stage: str) -> str:
     return f"https://{stage}.api.harvia.io/endpoints"
 
 
+def device_key(stage: str, device_id: str) -> str:
+    """Return the key that ties a device and its entities to one backend stage.
+
+    The same device can be registered in several stages, for example an H2N moved from prod to
+    dev keeps its device ID. Prod keeps the bare device ID so existing installs keep their entities.
+    """
+    return device_id if stage == STAGE_PROD else f"{stage}:{device_id}"
+
+
 UPDATE_INTERVAL = timedelta(seconds=60)
 
 # Minimum seconds a "heat on" interval must last to count as one session.

@@ -3,8 +3,9 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import DOMAIN
+from .const import CONF_STAGE, DEFAULT_STAGE, DOMAIN, STAGE_PROD
 from .coordinator import EosDataUpdateCoordinator
+from .registry_ids import async_move_registry_ids
 
 PLATFORMS = ["sensor", "climate", "light", "fan", "binary_sensor"]
 
@@ -35,3 +36,16 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Reload the config entry after an options update."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Migrate a config entry created by an older version of the integration."""
+    if entry.version > 1:
+        # Created by a newer major version; this version cannot read it.
+        return False
+    if entry.minor_version < 2:
+        # 1.2: entities and devices of alpha/dev entries carry the stage in their IDs. Older
+        # versions used the prod format (no stage) for every entry.
+        async_move_registry_ids(hass, entry, STAGE_PROD, entry.data.get(CONF_STAGE, DEFAULT_STAGE))
+        hass.config_entries.async_update_entry(entry, minor_version=2)
+    return True
