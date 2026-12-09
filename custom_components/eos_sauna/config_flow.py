@@ -21,6 +21,7 @@ except ImportError:  # Home Assistant before 2026.12
     import voluptuous as vol  # type: ignore[no-redef]
 
 from .const import AVAILABLE_STAGES, CONF_STAGE, DEFAULT_STAGE, DOMAIN, UPDATE_INTERVAL
+from .registry_ids import async_move_registry_ids
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -99,6 +100,8 @@ class EosConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for EOS."""
 
     VERSION = 1
+    # 1.2: entities and devices of alpha/dev entries carry the stage in their IDs (see device_key).
+    MINOR_VERSION = 2
 
     @staticmethod
     @callback
@@ -172,6 +175,10 @@ class EosConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 data_schema=_build_credentials_schema(user_input[CONF_EMAIL], stage),
                 errors=errors,
             )
+
+        if stage != existing_stage:
+            # Keep entity IDs, history and automations when the entry moves to another stage.
+            async_move_registry_ids(self.hass, reconfigure_entry, existing_stage, stage)
 
         return self.async_update_reload_and_abort(
             reconfigure_entry,
